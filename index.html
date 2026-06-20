@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>本地笔记</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="app-shell" aria-label="本地笔记软件">
+    <aside class="sidebar" aria-label="笔记列表">
+      <header class="sidebar-header">
+        <div>
+          <h1>本地笔记</h1>
+          <p data-note-count>0 条笔记</p>
+        </div>
+        <button class="icon-button" type="button" data-new-note aria-label="新建笔记" title="新建笔记">
+          +
+        </button>
+      </header>
+
+      <label class="search-box">
+        <span>搜索</span>
+        <input type="search" data-search placeholder="按标题或内容搜索">
+      </label>
+
+      <nav class="note-list" data-note-list aria-label="笔记"></nav>
+    </aside>
+
+    <section class="workspace" aria-label="笔记内容">
+      <header class="editor-toolbar">
+        <span class="save-status" data-save-status>准备就绪</span>
+        <button class="delete-button" type="button" data-delete-note>删除</button>
+      </header>
+
+      <div class="empty-state" data-empty-state hidden>
+        <h2>没有选中的笔记</h2>
+        <p>从左侧选择一条笔记，或新建一条笔记开始记录。</p>
+      </div>
+
+      <article class="editor" data-editor>
+        <input class="title-input" data-title aria-label="笔记标题" placeholder="笔记标题">
+        <textarea class="content-input" data-content aria-label="笔记内容" placeholder="开始写点什么..."></textarea>
+      </article>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+  <script>
+    window.NoteCore.initApp(document, window.localStorage);
+  </script>
+</body>
+</html>

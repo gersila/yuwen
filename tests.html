@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>笔记软件测试</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 32px;
+      color: #202124;
+      background: #f6f7f9;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin-bottom: 20px;
+    }
+
+    .result {
+      padding: 12px 14px;
+      margin: 8px 0;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid #d8dde6;
+    }
+
+    .pass {
+      border-left: 5px solid #188038;
+    }
+
+    .fail {
+      border-left: 5px solid #d93025;
+    }
+  </style>
+</head>
+<body>
+  <h1>笔记软件测试</h1>
+  <main id="results"></main>
+
+  <script src="./app.js"></script>
+  <script>
+    const results = document.querySelector("#results");
+    const testStorage = {
+      values: {},
+      getItem(key) {
+        return Object.prototype.hasOwnProperty.call(this.values, key) ? this.values[key] : null;
+      },
+      setItem(key, value) {
+        this.values[key] = value;
+      },
+      removeItem(key) {
+        delete this.values[key];
+      }
+    };
+
+    function assert(condition, message) {
+      if (!condition) {
+        throw new Error(message);
+      }
+    }
+
+    function test(name, fn) {
+      const item = document.createElement("div");
+      item.className = "result";
+      try {
+        fn();
+        item.classList.add("pass");
+        item.textContent = "PASS: " + name;
+      } catch (error) {
+        item.classList.add("fail");
+        item.textContent = "FAIL: " + name + " - " + error.message;
+        window.__TEST_FAILURES__ = (window.__TEST_FAILURES__ || 0) + 1;
+      }
+      results.appendChild(item);
+    }
+
+    window.__TEST_FAILURES__ = 0;
+
+    test("创建笔记会生成标题、内容、时间和唯一 id", () => {
+      const note = window.NoteCore.createNote("标题", "内容");
+      assert(note.id, "缺少 id");
+      assert(note.title === "标题", "标题不正确");
+      assert(note.content === "内容", "内容不正确");
+      assert(note.updatedAt, "缺少更新时间");
+    });
+
+    test("保存后可以从 localStorage 恢复笔记", () => {
+      const store = window.NoteCore.createStore(testStorage, "notes-test");
+      const note = store.addNote("第一条", "正文");
+      const restored = window.NoteCore.createStore(testStorage, "notes-test");
+      assert(restored.getNotes().length === 1, "恢复数量不正确");
+      assert(restored.getNotes()[0].id === note.id, "恢复 id 不正确");
+    });
+
+    test("更新笔记会修改标题、内容和更新时间", () => {
+      const store = window.NoteCore.createStore(testStorage, "notes-test-update");
+      const note = store.addNote("旧标题", "旧内容");
+      const updated = store.updateNote(note.id, { title: "新标题", content: "新内容" });
+      assert(updated.title === "新标题", "标题没有更新");
+      assert(updated.content === "新内容", "内容没有更新");
+      assert(updated.updatedAt >= note.updatedAt, "更新时间没有更新");
+    });
+
+    test("搜索会按标题和内容过滤", () => {
+      const store = window.NoteCore.createStore(testStorage, "notes-test-search");
+      store.addNote("会议记录", "讨论产品");
+      store.addNote("购物清单", "牛奶和面包");
+      const byTitle = store.searchNotes("会议");
+      const byContent = store.searchNotes("面包");
+      assert(byTitle.length === 1 && byTitle[0].title === "会议记录", "标题搜索失败");
+      assert(byContent.length === 1 && byContent[0].title === "购物清单", "内容搜索失败");
+    });
+
+    test("删除笔记会从列表和存储中移除", () => {
+      const store = window.NoteCore.createStore(testStorage, "notes-test-delete");
+      const note = store.addNote("要删除", "正文");
+      store.deleteNote(note.id);
+      const restored = window.NoteCore.createStore(testStorage, "notes-test-delete");
+      assert(store.getNotes().length === 0, "内存列表没有删除");
+      assert(restored.getNotes().length === 0, "存储列表没有删除");
+    });
+  </script>
+</body>
+</html>
